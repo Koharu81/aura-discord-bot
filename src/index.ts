@@ -1,7 +1,9 @@
 import {
+  ApplicationIntegrationType,
   Client,
   Events,
   GatewayIntentBits,
+  InteractionContextType,
   REST,
   Routes,
   SlashCommandBuilder,
@@ -40,6 +42,15 @@ async function registerSlashCommands(): Promise<void> {
   const command = new SlashCommandBuilder()
     .setName("aura")
     .setDescription("Aura API에게 질문하고 Components V2 카드로 답변을 받습니다.")
+    .setIntegrationTypes(
+      ApplicationIntegrationType.UserInstall,
+      ApplicationIntegrationType.GuildInstall
+    )
+    .setContexts(
+      InteractionContextType.Guild,
+      InteractionContextType.BotDM,
+      InteractionContextType.PrivateChannel
+    )
     .addStringOption((option) =>
       option
         .setName("질문")
