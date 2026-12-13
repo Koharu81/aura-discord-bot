@@ -25,6 +25,7 @@ export class AuraApiError extends Error {
 export interface AuraClientOptions {
   baseUrl: string;
   apiKey: string | null;
+  model?: string;
   timeoutMs: number;
 }
 
@@ -60,11 +61,13 @@ export function validatePrompt(prompt: string): string {
 export class AuraClient {
   private readonly endpointUrl: string;
   private readonly apiKey: string | null;
+  private readonly model: string;
   private readonly timeoutMs: number;
 
   constructor(options: AuraClientOptions) {
     this.endpointUrl = `${options.baseUrl.replace(/\/+$/, "")}/api/v1/chat/completions`;
     this.apiKey = options.apiKey;
+    this.model = options.model ?? "aura";
     this.timeoutMs = options.timeoutMs;
   }
 
@@ -88,7 +91,7 @@ export class AuraClient {
           Authorization: `Bearer ${this.apiKey}`,
         },
         body: JSON.stringify({
-          model: "aura",
+          model: this.model,
           messages: [{ role: "user", content: prompt }],
         }),
         signal: AbortSignal.timeout(this.timeoutMs),

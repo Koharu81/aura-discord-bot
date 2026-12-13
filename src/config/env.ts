@@ -6,6 +6,7 @@ export interface AppConfig {
   discordGuildId?: string;
   auraApiBaseUrl: string;
   auraApiKey: string | null;
+  auraModel: string;
   auraTimeoutMs: number;
 }
 
@@ -30,13 +31,18 @@ function parseTimeoutMs(raw: string | undefined): number {
 
 export function loadConfig(): AppConfig {
   const rawAuraKey = process.env.AURA_API_KEY?.trim() ?? "";
+  const rawModel = process.env.AURA_MODEL?.trim();
 
   return {
     discordToken: requireEnv("DISCORD_TOKEN"),
     discordClientId: requireEnv("DISCORD_CLIENT_ID"),
     discordGuildId: process.env.DISCORD_GUILD_ID?.trim() || undefined,
-    auraApiBaseUrl: "https://aura.koharu.live",
+    auraApiBaseUrl: (process.env.AURA_API_BASE_URL?.trim() || "https://aura.koharu.live").replace(
+      /\/+$/,
+      ""
+    ),
     auraApiKey: rawAuraKey.length > 0 ? rawAuraKey : null,
+    auraModel: rawModel && rawModel.length > 0 ? rawModel : "aura",
     auraTimeoutMs: parseTimeoutMs(process.env.AURA_API_TIMEOUT_MS),
   };
 }
