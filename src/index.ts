@@ -18,6 +18,9 @@ const config = loadConfig();
 const auraClient = new AuraClient({
   baseUrl: config.auraApiBaseUrl,
   apiKey: config.auraApiKey,
+  model: config.auraModel,
+  reasoning: config.auraReasoning,
+  webSearch: config.auraWebSearch,
   timeoutMs: config.auraTimeoutMs,
 });
 

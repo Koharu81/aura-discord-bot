@@ -7,6 +7,8 @@ export interface AppConfig {
   auraApiBaseUrl: string;
   auraApiKey: string | null;
   auraModel: string;
+  auraReasoning?: boolean;
+  auraWebSearch?: boolean;
   auraTimeoutMs: number;
 }
 
@@ -29,6 +31,20 @@ function parseTimeoutMs(raw: string | undefined): number {
   return Math.floor(parsed);
 }
 
+function parseOptionalBoolean(raw: string | undefined): boolean | undefined {
+  if (!raw || raw.trim() === "") {
+    return undefined;
+  }
+  const normalized = raw.trim().toLowerCase();
+  if (normalized === "true" || normalized === "1") {
+    return true;
+  }
+  if (normalized === "false" || normalized === "0") {
+    return false;
+  }
+  return undefined;
+}
+
 export function loadConfig(): AppConfig {
   const rawAuraKey = process.env.AURA_API_KEY?.trim() ?? "";
   const rawModel = process.env.AURA_MODEL?.trim();
@@ -43,6 +59,8 @@ export function loadConfig(): AppConfig {
     ),
     auraApiKey: rawAuraKey.length > 0 ? rawAuraKey : null,
     auraModel: rawModel && rawModel.length > 0 ? rawModel : "aura",
+    auraReasoning: parseOptionalBoolean(process.env.AURA_REASONING),
+    auraWebSearch: parseOptionalBoolean(process.env.AURA_WEB_SEARCH),
     auraTimeoutMs: parseTimeoutMs(process.env.AURA_API_TIMEOUT_MS),
   };
 }

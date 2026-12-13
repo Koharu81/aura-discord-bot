@@ -26,6 +26,8 @@ export interface AuraClientOptions {
   baseUrl: string;
   apiKey: string | null;
   model?: string;
+  reasoning?: boolean;
+  webSearch?: boolean;
   timeoutMs: number;
 }
 
@@ -62,12 +64,16 @@ export class AuraClient {
   private readonly endpointUrl: string;
   private readonly apiKey: string | null;
   private readonly model: string;
+  private readonly reasoning?: boolean;
+  private readonly webSearch?: boolean;
   private readonly timeoutMs: number;
 
   constructor(options: AuraClientOptions) {
     this.endpointUrl = `${options.baseUrl.replace(/\/+$/, "")}/api/v1/chat/completions`;
     this.apiKey = options.apiKey;
     this.model = options.model ?? "aura";
+    this.reasoning = options.reasoning;
+    this.webSearch = options.webSearch;
     this.timeoutMs = options.timeoutMs;
   }
 
@@ -82,6 +88,17 @@ export class AuraClient {
       );
     }
 
+    const payload: Record<string, unknown> = {
+      model: this.model,
+      messages: [{ role: "user", content: prompt }],
+    };
+    if (typeof this.reasoning === "boolean") {
+      payload.reasoning = this.reasoning;
+    }
+    if (typeof this.webSearch === "boolean") {
+      payload.web_search = this.webSearch;
+    }
+
     let response: Response;
     try {
       response = await fetch(this.endpointUrl, {
@@ -90,10 +107,7 @@ export class AuraClient {
           "Content-Type": "application/json",
           Authorization: `Bearer ${this.apiKey}`,
         },
-        body: JSON.stringify({
-          model: this.model,
-          messages: [{ role: "user", content: prompt }],
-        }),
+        body: JSON.stringify(payload),
         signal: AbortSignal.timeout(this.timeoutMs),
       });
     } catch (err) {
